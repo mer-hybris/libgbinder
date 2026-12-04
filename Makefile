@@ -128,6 +128,7 @@ COVERAGE_BUILD_DIR = $(BUILD_DIR)/coverage
 PKG_CONFIG ?= pkg-config
 CC ?= $(CROSS_COMPILE)gcc
 STRIP ?= strip
+RANLIB ?= $(CROSS_COMPILE)ranlib
 LD = $(CC)
 WARNINGS = -Wall -Wstrict-aliasing -Wunused-result
 DEFINES += -DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_32 \
@@ -271,11 +272,11 @@ endif
 
 $(DEBUG_LIB): $(DEBUG_OBJS)
 	$(AR) rc $@ $?
-	ranlib $@
+	$(RANLIB) $@
 
 $(RELEASE_LIB): $(RELEASE_OBJS)
 	$(AR) rc $@ $?
-	ranlib $@
+	$(RANLIB) $@
 
 $(DEBUG_LINK):
 	ln -sf $(LIB_SO) $@
@@ -291,7 +292,7 @@ $(RELEASE_DEV_LINK):
 
 $(COVERAGE_LIB): $(COVERAGE_OBJS)
 	$(AR) rc $@ $?
-	ranlib $@
+	$(RANLIB) $@
 
 #
 # LIBDIR usually gets substituted with arch specific dir.
