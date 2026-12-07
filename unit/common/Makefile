@@ -70,7 +70,8 @@ COVERAGE_BUILD_DIR = $(BUILD_DIR)/coverage
 PKG_CONFIG ?= pkg-config
 CC ?= $(CROSS_COMPILE)gcc
 LD = $(CC)
-WARNINGS += -Wall -Wno-deprecated-declarations
+WARNINGS += -Wall -Wno-deprecated-declarations \
+  -Wcast-function-type -Wimplicit-fallthrough
 DEFINES += -DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_32 \
   -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_MAX_ALLOWED
 INCLUDES += -I$(COMMON_DIR) -I$(LIB_DIR)/src -I$(LIB_DIR)/include

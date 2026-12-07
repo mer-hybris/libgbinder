@@ -46,7 +46,7 @@ RELEASE_BUILD_DIR = $(BUILD_DIR)/release
 PKG_CONFIG ?= pkg-config
 CC ?= $(CROSS_COMPILE)gcc
 LD = $(CC)
-WARNINGS = -Wall
+WARNINGS = -Wall -Wunused-result -Wcast-function-type -Wimplicit-fallthrough
 DEFINES += -DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_32 \
   -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_MAX_ALLOWED
 INCLUDES = -I$(LIB_DIR)/include

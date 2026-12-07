@@ -216,7 +216,7 @@ app_init(
         switch (argc) {
         case 2:
             opt->service = argv[1];
-            /* no break */
+            /* fall through */
         case 1:
             ok = TRUE;
             break;
