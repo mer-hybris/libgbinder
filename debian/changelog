@@ -1,3 +1,12 @@
+libgbinder (1.1.57) unstable; urgency=low
+
+  * Added gbinder_writer_append_hidl_vec_bytes() API
+  * Fix a data race in the GLib event loop
+  * Fix a data race on tx->cancelled and a looper thread leak
+  * Use $(RANLIB) instead of hardcoded ranlib
+
+ -- Slava Monich <slava.monich@jolla.com>  Wed, 16 Dec 2026 19:50:09 +0200
+
 libgbinder (1.1.56) unstable; urgency=low
 
   * Handle BR_FROZEN_REPLY, BR_TRANSACTION_PENDING_FROZEN and BR_ERROR

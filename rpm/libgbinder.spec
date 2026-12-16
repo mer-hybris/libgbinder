@@ -1,6 +1,6 @@
 Name: libgbinder
 
-Version: 1.1.56
+Version: 1.1.57
 Release: 0
 Summary: Binder client library
 License: BSD
