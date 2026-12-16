@@ -1,4 +1,5 @@
 /*
+ * Copyright (C) 2026 Jolla Mobile Ltd
  * Copyright (C) 2018-2026 Slava Monich <slava@monich.com>
  * Copyright (C) 2025 Jolla Mobile Ltd.
  * Copyright (C) 2018-2022 Jolla Ltd.
@@ -181,6 +182,7 @@ test_null(
     gbinder_writer_append_bytes(NULL, NULL, 0);
     gbinder_writer_append_bytes(&writer, NULL, 0);
     gbinder_writer_append_hidl_vec(NULL, NULL, 0, 0);
+    gbinder_writer_append_hidl_vec_bytes(NULL, NULL);
     gbinder_writer_append_hidl_string(NULL, NULL);
     gbinder_writer_append_hidl_string_copy(NULL, NULL);
     gbinder_writer_append_hidl_string(&writer, NULL);
@@ -698,12 +700,43 @@ test_hidl_vec(
     data = gbinder_local_request_data(req);
     offsets = gbinder_output_data_offsets(data);
     g_assert(offsets);
-    g_assert(offsets->count == test->offsets_count);
+    g_assert_cmpuint(offsets->count, == ,test->offsets_count);
     for (i = 0; i < offsets->count; i++) {
         g_assert(offsets->data[i] == test->offsets[i]);
     }
     g_assert(gbinder_output_data_buffers_size(data) == test->buffers_size);
     gbinder_local_request_unref(req);
+}
+
+static
+void
+test_hidl_vec_bytes(
+    gconstpointer test_data)
+{
+    const TestHidlVecData* test = test_data;
+    GBinderLocalRequest* req = test_local_request_new_with_io(test->io);
+    GBinderOutputData* data;
+    GBinderWriter writer;
+    GUtilIntArray* offsets;
+    guint i;
+    GBytes* bytes = test->data ?
+        g_bytes_new_static(test->data, test->count*test->elemsize) :
+        NULL;
+
+    gbinder_local_request_init_writer(req, &writer);
+    gbinder_writer_append_hidl_vec_bytes(&writer, bytes);
+    data = gbinder_local_request_data(req);
+    offsets = gbinder_output_data_offsets(data);
+    g_assert(offsets);
+    g_assert_cmpuint(offsets->count, == ,test->offsets_count);
+    for (i = 0; i < offsets->count; i++) {
+        g_assert(offsets->data[i] == test->offsets[i]);
+    }
+    g_assert(gbinder_output_data_buffers_size(data) == test->buffers_size);
+    gbinder_local_request_unref(req);
+    if (bytes) {
+        g_bytes_unref(bytes);
+    }
 }
 
 /*==========================================================================*
@@ -1621,10 +1654,13 @@ int main(int argc, char* argv[])
 
     for (i = 0; i < G_N_ELEMENTS(test_hidl_vec_tests); i++) {
         const TestHidlVecData* test = test_hidl_vec_tests + i;
-        char* path = g_strconcat(TEST_("hidl_vec/"), test->name, NULL);
+        char* path1 = g_strconcat(TEST_("hidl_vec/"), test->name, NULL);
+        char* path2 = g_strconcat(TEST_("hidl_vec_bytes/"), test->name, NULL);
 
-        g_test_add_data_func(path, test, test_hidl_vec);
-        g_free(path);
+        g_test_add_data_func(path1, test, test_hidl_vec);
+        g_test_add_data_func(path2, test, test_hidl_vec_bytes);
+        g_free(path1);
+        g_free(path2);
     }
 
     g_test_add_func(TEST_("hidl_string/2strings"), test_hidl_string2);

@@ -1,4 +1,5 @@
 /*
+ * Copyright (C) 2026 Jolla Mobile Ltd
  * Copyright (C) 2018-2026 Slava Monich <slava@monich.com>
  * Copyright (C) 2018-2022 Jolla Ltd.
  *
@@ -275,6 +276,11 @@ gbinder_writer_append_hidl_vec(
     const void* base,
     guint count,
     guint elemsize); /* Since 1.0.8 */
+
+void
+gbinder_writer_append_hidl_vec_bytes(
+    GBinderWriter* writer,
+    GBytes* bytes); /* Since 1.1.57 */
 
 void
 gbinder_writer_append_hidl_string(
