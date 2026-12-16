@@ -1140,6 +1140,47 @@ gbinder_writer_append_hidl_vec(
     }
 }
 
+static
+void
+gbinder_writer_data_append_hidl_vec_bytes(
+    GBinderWriterData* data,
+    GBytes* bytes)
+{
+    GBinderParent vec_parent;
+    GBinderHidlVec* vec = g_new0(GBinderHidlVec, 1);
+
+    /* Fill in the vector descriptor */
+    if (bytes) {
+        gsize size = 0;
+
+        vec->data.ptr = g_bytes_get_data(bytes, &size);
+        vec->count = size;
+        gbinder_writer_cleanup_add(data, (GDestroyNotify)
+            g_bytes_unref, g_bytes_ref(bytes));
+    }
+    vec->owns_buffer = TRUE;
+    gbinder_writer_cleanup_add_ptr(data, vec);
+
+    /* Every vector, even the one without data, requires two buffer objects */
+    vec_parent.offset = GBINDER_HIDL_VEC_BUFFER_OFFSET;
+    vec_parent.index = gbinder_writer_data_append_buffer_object(data,
+        vec, sizeof(*vec), NULL);
+    gbinder_writer_data_append_buffer_object(data, vec->data.ptr, vec->count,
+        &vec_parent);
+}
+
+void
+gbinder_writer_append_hidl_vec_bytes(
+    GBinderWriter* self,
+    GBytes* bytes) /* Since 1.1.57 */
+{
+    GBinderWriterData* data = gbinder_writer_data(self);
+
+    if (G_LIKELY(data)) {
+        gbinder_writer_data_append_hidl_vec_bytes(data, bytes);
+    }
+}
+
 void
 gbinder_writer_data_append_hidl_string(
     GBinderWriterData* data,
