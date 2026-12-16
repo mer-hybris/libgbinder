@@ -241,16 +241,7 @@ clean:
 test:
 	$(MAKE) -C unit test
 
-$(BUILD_DIR):
-	mkdir -p $@
-
-$(DEBUG_BUILD_DIR):
-	mkdir -p $@
-
-$(RELEASE_BUILD_DIR):
-	mkdir -p $@
-
-$(COVERAGE_BUILD_DIR):
+$(BUILD_DIR) $(DEBUG_BUILD_DIR) $(RELEASE_BUILD_DIR) $(COVERAGE_BUILD_DIR):
 	mkdir -p $@
 
 $(DEBUG_BUILD_DIR)/%.o : $(SRC_DIR)/%.c
@@ -271,6 +262,12 @@ ifeq ($(KEEP_SYMBOLS),0)
 	$(STRIP) $@
 endif
 
+$(DEBUG_LINK) $(RELEASE_LINK):
+	ln -sf $(LIB_SO) $@
+
+$(DEBUG_DEV_LINK) $(RELEASE_DEV_LINK):
+	ln -sf $(LIB_SYMLINK1) $@
+
 $(DEBUG_LIB): $(DEBUG_OBJS)
 	$(AR) rc $@ $?
 	$(RANLIB) $@
@@ -278,18 +275,6 @@ $(DEBUG_LIB): $(DEBUG_OBJS)
 $(RELEASE_LIB): $(RELEASE_OBJS)
 	$(AR) rc $@ $?
 	$(RANLIB) $@
-
-$(DEBUG_LINK):
-	ln -sf $(LIB_SO) $@
-
-$(RELEASE_LINK):
-	ln -sf $(LIB_SO) $@
-
-$(DEBUG_DEV_LINK):
-	ln -sf $(LIB_SYMLINK1) $@
-
-$(RELEASE_DEV_LINK):
-	ln -sf $(LIB_SYMLINK1) $@
 
 $(COVERAGE_LIB): $(COVERAGE_OBJS)
 	$(AR) rc $@ $?
